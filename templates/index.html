@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindfulBot - Mental Health Support</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4F46E5;
+            --primary-light: #818CF8;
+            --secondary-color: #10B981;
+            --accent-color: #F59E0B;
+            --danger-color: #EF4444;
+            --background: #F8FAFC;
+            --surface: #FFFFFF;
+            --text-primary: #1F2937;
+            --text-secondary: #6B7280;
+            --text-muted: #9CA3AF;
+            --border: #E5E7EB;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-calm: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gradient-calm);
+            min-height: 100vh;
+            line-height: 1.6;
+            color: var(--text-primary);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .crisis-banner {
+            background: linear-gradient(45deg, #ff6b6b, #ffa726);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 500;
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            flex: 1;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .sidebar h3 {
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upload-section {
+            margin-bottom: 25px;
+        }
+
+        .file-upload-wrapper {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .file-upload-input {
+            display: none;
+        }
+
+        .file-upload-label {
+            display: block;
+            padding: 15px;
+            background: var(--background);
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload-label:hover {
+            border-color: var(--primary-color);
+            background: rgba(79, 70, 229, 0.05);
+        }
+
+        .upload-btn, .sidebar-btn {
+            width: 100%;
+            padding: 12px 20px;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+
+        .upload-btn:hover, .sidebar-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .status {
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .status.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--secondary-color);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .status.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        /* Chat Area */
+        .chat-container {
+            background: var(--surface);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 70vh;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h3 {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: var(--background);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            animation: slideInUp 0.3s ease-out;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .user .message-avatar {
+            background: var(--gradient-secondary);
+            color: white;
+        }
+
+        .bot .message-avatar {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .message-content {
+            background: var(--surface);
+            padding: 15px 20px;
+            border-radius: 18px;
+            max-width: 70%;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        .user .message-content {
+            background: var(--primary-color);
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+
+        .bot .message-content {
+            border-bottom-left-radius: 6px;
+        }
+
+        .message-time {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        .user .message-time {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 15px 20px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            animation: typing 1.4s ease-in-out infinite both;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Chat Input */
+        .chat-input {
+            padding: 20px;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+        }
+
+        .input-container {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .question-input {
+            flex: 1;
+            resize: none;
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            padding: 15px 20px;
+            font-family: inherit;
+            font-size: 1rem;
+            min-height: 50px;
+            max-height: 120px;
+            transition: all 0.3s ease;
+        }
+
+        .question-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .send-btn {
+            background: var(--gradient-primary);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .send-btn:hover:not(:disabled) {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .send-btn:disabled {
+            background: var(--text-muted);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                position: static;
+                order: 2;
+            }
+            
+            .chat-container {
+                height: 60vh;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .message-content {
+                max-width: 85%;
+            }
+        }
+
+        /* Welcome Message */
+        .welcome-message {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 40px 20px;
+            font-style: italic;
+        }
+
+        .welcome-message i {
+            font-size: 3rem;
+            color: var(--primary-light);
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        /* Scrollbar Styling */
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: var(--background);
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1><i class="fas fa-heart"></i> MindfulBot</h1>
+            <p class="subtitle">Your compassionate AI companion for mental health support</p>
+            <div class="crisis-banner">
+                <i class="fas fa-phone"></i> Crisis Support: Call 988 (US) | Text HOME to 741741
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <h3><i class="fas fa-upload"></i> Add Resources</h3>
+                <div class="upload-section">
+                    <form id="uploadForm" enctype="multipart/form-data">
+                        <div class="file-upload-wrapper">
+                            <input type="file" id="files" name="files" multiple accept="application/pdf" class="file-upload-input">
+                            <label for="files" class="file-upload-label">
+                                <i class="fas fa-cloud-upload-alt" style="font-size: 1.5rem; color: var(--primary-color); margin-bottom: 10px;"></i><br>
+                                Click to upload PDF files<br>
+                                <small>Mental health resources, guides, etc.</small>
+                            </label>
+                        </div>
+                        <button type="submit" class="upload-btn">
+                            <i class="fas fa-plus"></i> Add to Knowledge Base
+                        </button>
+                    </form>
+                    <div id="uploadStatus" class="status" style="display: none;"></div>
+                </div>
+
+                <h3><i class="fas fa-history"></i> Conversation</h3>
+                <button id="clearHistoryBtn" class="sidebar-btn">
+                    <i class="fas fa-eraser"></i> Clear History
+                </button>
+                <button id="newSessionBtn" class="sidebar-btn">
+                    <i class="fas fa-comment-medical"></i> New Session
+                </button>
+                <button id="downloadHistoryBtn" class="sidebar-btn">
+                    <i class="fas fa-download"></i> Download History
+                </button>
+
+                <div class="quick-topics" style="margin-top: 25px;">
+                    <h3><i class="fas fa-lightbulb"></i> Quick Topics</h3>
+                    <div class="topic-buttons">
+                        <button class="topic-btn" data-topic="How can I manage anxiety?">
+                            <i class="fas fa-leaf"></i> Anxiety Help
+                        </button>
+                        <button class="topic-btn" data-topic="What are some coping strategies for stress?">
+                            <i class="fas fa-spa"></i> Stress Relief
+                        </button>
+                        <button class="topic-btn" data-topic="How to improve sleep quality?">
+                            <i class="fas fa-moon"></i> Better Sleep
+                        </button>
+                        <button class="topic-btn" data-topic="Self-care practices for mental health">
+                            <i class="fas fa-heart"></i> Self-Care
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Chat Container -->
+            <main class="chat-container">
+                <div class="chat-header">
+                    <h3><i class="fas fa-comments"></i> Chat Support</h3>
+                    <div class="chat-controls">
+                        <button class="control-btn" id="exportChatBtn" title="Export Chat">
+                            <i class="fas fa-file-export"></i>
+                        </button>
+                        <button class="control-btn" id="chatSettingsBtn" title="Settings">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="chat-messages" id="chatMessages">
+                    <div class="welcome-message">
+                        <i class="fas fa-robot"></i>
+                        <h3>Welcome to MindfulBot</h3>
+                        <p>I'm here to provide mental health support and information. Feel free to ask me about anxiety, stress, depression, coping strategies, or any mental health topic. Remember, I'm here to support you, but I don't replace professional therapy.</p>
+                        <p><strong>How can I help you today?</strong></p>
+                    </div>
+                </div>
+
+                <div class="chat-input">
+                    <form id="chatForm">
+                        <div class="input-container">
+                            <textarea 
+                                id="questionInput" 
+                                class="question-input" 
+                                placeholder="Share what's on your mind or ask me anything about mental health..."
+                                rows="1"
+                                autocomplete="off"
+                                required
+                            ></textarea>
+                            <button type="submit" class="send-btn" id="sendBtn">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <style>
+        .topic-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .topic-btn {
+            background: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .topic-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            transform: translateX(4px);
+        }
+
+        .topic-btn i {
+            margin-right: 8px;
+            width: 16px;
+        }
+    </style>
+
+    <script>
+        class MindfulBotChat {
+            constructor() {
+                this.chatMessages = document.getElementById('chatMessages');
+                this.questionInput = document.getElementById('questionInput');
+                this.sendBtn = document.getElementById('sendBtn');
+                this.chatForm = document.getElementById('chatForm');
+                this.uploadForm = document.getElementById('uploadForm');
+                this.uploadStatus = document.getElementById('uploadStatus');
+                this.clearHistoryBtn = document.getElementById('clearHistoryBtn');
+                this.newSessionBtn = document.getElementById('newSessionBtn');
+                this.downloadHistoryBtn = document.getElementById('downloadHistoryBtn');
+                
+                this.isTyping = false;
+                this.conversationHistory = [];
+                
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.autoResizeTextarea();
+            }
+
+            bindEvents() {
+                // Chat form submission
+                this.chatForm.addEventListener('submit', (e) => this.handleSendMessage(e));
+                
+                // Upload form submission
+                this.uploadForm.addEventListener('submit', (e) => this.handleFileUpload(e));
+                
+                // Control buttons
+                this.clearHistoryBtn.addEventListener('click', () => this.clearHistory());
+                this.newSessionBtn.addEventListener('click', () => this.newSession());
+                this.downloadHistoryBtn.addEventListener('click', () => this.downloadHistory());
+                
+                // Quick topic buttons
+                document.querySelectorAll('.topic-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const topic = e.currentTarget.dataset.topic;
+                        this.questionInput.value = topic;
+                        this.handleSendMessage(e);
+                    });
+                });
+                
+                // Auto-resize textarea
+                this.questionInput.addEventListener('input', () => this.autoResizeTextarea());
+                
+                // Enter key handling
+                this.questionInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.handleSendMessage(e);
+                    }
+                });
+            }
+
+            autoResizeTextarea() {
+                this.questionInput.style.height = 'auto';
+                this.questionInput.style.height = Math.min(this.questionInput.scrollHeight, 120) + 'px';
+            }
+
+            async handleSendMessage(e) {
+                e.preventDefault();
+                
+                const question = this.questionInput.value.trim();
+                if (!question || this.isTyping) return;
+
+                // Add user message
+                this.addMessage(question, 'user');
+                this.questionInput.value = '';
+                this.autoResizeTextarea();
+                
+                // Show typing indicator
+                this.showTypingIndicator();
+                
+                try {
+                    const response = await fetch('/ask', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ question })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    // Remove typing indicator
+                    this.hideTypingIndicator();
+                    
+                    if (response.ok) {
+                        this.addMessage(data.answer, 'bot');
+                        this.conversationHistory.push({ question, answer: data.answer, timestamp: new Date() });
+                    } else {
+                        this.addMessage(`I apologize, but I encountered an error: ${data.error}. Please try again or consider reaching out to a mental health professional.`, 'bot', true);
+                    }
+                } catch (error) {
+                    this.hideTypingIndicator();
+                    this.addMessage('I\'m having trouble connecting right now. Please check your internet connection and try again.', 'bot', true);
+                    console.error('Error:', error);
+                }
+            }
+
+            async handleFileUpload(e) {
+                e.preventDefault();
+                
+                const fileInput = document.getElementById('files');
+                const files = fileInput.files;
+                
+                if (files.length === 0) {
+                    this.showUploadStatus('Please select at least one PDF file', 'error');
+                    return;
+                }
+                
+                const formData = new FormData();
+                for (let file of files) {
+                    formData.append('files', file);
+                }
+                
+                this.showUploadStatus('Processing documents...', 'info');
+                
+                try {
+                    const response = await fetch('/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        this.showUploadStatus(data.message, 'success');
+                        fileInput.value = '';
+                    } else {
+                        this.showUploadStatus(data.error, 'error');
+                    }
+                } catch (error) {
+                    this.showUploadStatus(`Upload failed: ${error.message}`, 'error');
+                }
+            }
+
+            addMessage(content, sender, isError = false) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${sender}`;
+                
+                const avatarDiv = document.createElement('div');
+                avatarDiv.className = 'message-avatar';
+                avatarDiv.innerHTML = sender === 'user' ? '<i class="fas fa-user"></i>' : '<i class="fas fa-robot"></i>';
+                
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'message-content';
+                if (isError) contentDiv.style.borderLeft = '4px solid var(--danger-color)';
+                
+                // Format message content
+                const formattedContent = this.formatMessage(content);
+                contentDiv.innerHTML = `
+                    <div>${formattedContent}</div>
+                    <div class="message-time">${new Date().toLocaleTimeString()}</div>
+                `;
+                
+                messageDiv.appendChild(avatarDiv);
+                messageDiv.appendChild(contentDiv);
+                
+                // Remove welcome message if it exists
+                const welcomeMsg = this.chatMessages.querySelector('.welcome-message');
+                if (welcomeMsg) {
+                    welcomeMsg.remove();
+                }
+                
+                this.chatMessages.appendChild(messageDiv);
+                this.scrollToBottom();
+            }
+
+            formatMessage(text) {
+                // Convert markdown-like formatting to HTML
+                return text
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                    .replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>')
+                    .replace(/`(.*?)`/g, '<code>$1</code>')
+                    .replace(/\n\n/g, '</p><p>')
+                    .replace(/\n/g, '<br>')
+                    .replace(/^/, '<p>')
+                    .replace(/$/, '</p>')
+                    .replace(/<p><\/p>/g, '');
+            }
+
+            showTypingIndicator() {
+                this.isTyping = true;
+                this.sendBtn.disabled = true;
+                
+                const typingDiv = document.createElement('div');
+                typingDiv.className = 'message bot typing-message';
+                typingDiv.innerHTML = `
+                    <div class="message-avatar"><i class="fas fa-robot"></i></div>
+                    <div class="message-content">
+                        <div class="typing-indicator">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                    </div>
+                `;
+                
+                this.chatMessages.appendChild(typingDiv);
+                this.scrollToBottom();
+            }
+
+            hideTypingIndicator() {
+                this.isTyping = false;
+                this.sendBtn.disabled = false;
+                
+                const typingMessage = this.chatMessages.querySelector('.typing-message');
+                if (typingMessage) {
+                    typingMessage.remove();
+                }
+            }
+
+            showUploadStatus(message, type) {
+                this.uploadStatus.textContent = message;
+                this.uploadStatus.className = `status ${type}`;
+                this.uploadStatus.style.display = 'block';
+                
+                setTimeout(() => {
+                    this.uploadStatus.style.display = 'none';
+                }, 5000);
+            }
+
+            async clearHistory() {
+                if (confirm('Are you sure you want to clear the conversation history?')) {
+                    try {
+                        await fetch('/clear-history', { method: 'POST' });
+                        this.chatMessages.innerHTML = `
+                            <div class="welcome-message">
+                                <i class="fas fa-robot"></i>
+                                <h3>History Cleared</h3>
+                                <p>Your conversation has been cleared. How can I help you today?</p>
+                            </div>
+                        `;
+                        this.conversationHistory = [];
+                    } catch (error) {
+                        console.error('Error clearing history:', error);
+                    }
+                }
+            }
+
+            async newSession() {
+                try {
+                    await fetch('/new-session', { method: 'POST' });
+                    location.reload();
+                } catch (error) {
+                    console.error('Error starting new session:', error);
+                }
+            }
+
+            downloadHistory() {
+                if (this.conversationHistory.length === 0) {
+                    alert('No conversation history to download');
+                    return;
+                }
+                
+                const historyText = this.conversationHistory.map(exchange => 
+                    `[${new Date(exchange.timestamp).toLocaleString()}]\nQ: ${exchange.question}\nA: ${exchange.answer}\n\n`
+                ).join('');
+                
+                const blob = new Blob([historyText], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `mindfulbot-conversation-${new Date().toISOString().split('T')[0]}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            scrollToBottom() {
+                this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+            }
+        }
+
+        // Initialize the chat when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new MindfulBotChat();
+        });
+    </script>
+</body>
+</html>
